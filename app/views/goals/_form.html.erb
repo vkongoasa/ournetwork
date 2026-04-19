@@ -1,0 +1,52 @@
+<%= form_with(model: goal, local: true) do |f| %>
+  <% if goal.errors.any? %>
+    <div class="alert alert-danger">
+      <% goal.errors.full_messages.each do |msg| %>
+        <div><%= msg %></div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="row g-3">
+    <div class="col-md-6">
+      <%= f.label :category, "Category", class: "form-label fw-semibold" %>
+      <%= f.select :category,
+            Goal::CATEGORIES.map { |c| [c.capitalize, c] },
+            { include_blank: "Select category" },
+            class: "form-select", required: true %>
+    </div>
+    <div class="col-md-6">
+      <%= f.label :period, "Period", class: "form-label fw-semibold" %>
+      <%= f.select :period,
+            Goal::PERIODS.map { |p| [p.capitalize, p] },
+            {},
+            class: "form-select" %>
+    </div>
+    <div class="col-12">
+      <%= f.label :title, "Goal Title", class: "form-label fw-semibold" %>
+      <%= f.text_field :title, class: "form-control", required: true, placeholder: "e.g. Run 3x per week" %>
+    </div>
+    <div class="col-12">
+      <%= f.label :description, "Description (optional)", class: "form-label fw-semibold" %>
+      <%= f.text_area :description, class: "form-control", rows: 2, placeholder: "Why does this goal matter to you?" %>
+    </div>
+    <div class="col-md-6">
+      <%= f.label :target_value, "Target Value (optional)", class: "form-label fw-semibold" %>
+      <%= f.number_field :target_value, class: "form-control", step: 0.1, placeholder: "e.g. 30" %>
+    </div>
+    <div class="col-md-6">
+      <%= f.label :unit, "Unit (optional)", class: "form-label fw-semibold" %>
+      <%= f.text_field :unit, class: "form-control", placeholder: "e.g. minutes, hours, calories" %>
+    </div>
+    <div class="col-12">
+      <div class="form-check form-switch">
+        <%= f.check_box :active, class: "form-check-input", role: "switch", id: "goalActive" %>
+        <%= f.label :active, "Active goal", class: "form-check-label" %>
+      </div>
+    </div>
+    <div class="col-12 d-flex gap-2">
+      <%= f.submit goal.new_record? ? "Create Goal" : "Update Goal", class: "btn btn-dark" %>
+      <%= link_to "Cancel", goals_path, class: "btn btn-outline-secondary" %>
+    </div>
+  </div>
+<% end %>

@@ -1,0 +1,40 @@
+<%= form_with(model: fitness_log, local: true, class: "needs-validation") do |f| %>
+  <% if fitness_log.errors.any? %>
+    <div class="alert alert-danger">
+      <% fitness_log.errors.full_messages.each do |msg| %>
+        <div><%= msg %></div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="row g-3">
+    <div class="col-md-6">
+      <%= f.label :logged_date, "Date", class: "form-label fw-semibold" %>
+      <%= f.date_field :logged_date, class: "form-control", required: true %>
+    </div>
+    <div class="col-md-6">
+      <%= f.label :workout_type, "Workout Type", class: "form-label fw-semibold" %>
+      <%= f.select :workout_type, FitnessLog::WORKOUT_TYPES, { include_blank: "Select type" }, class: "form-select" %>
+    </div>
+    <div class="col-md-4">
+      <%= f.label :duration_minutes, "Duration (minutes)", class: "form-label fw-semibold" %>
+      <%= f.number_field :duration_minutes, class: "form-control", min: 1, placeholder: "e.g. 45" %>
+    </div>
+    <div class="col-md-4">
+      <%= f.label :calories_burned, "Calories Burned", class: "form-label fw-semibold" %>
+      <%= f.number_field :calories_burned, class: "form-control", min: 0, placeholder: "e.g. 350" %>
+    </div>
+    <div class="col-md-4">
+      <%= f.label :steps, "Steps", class: "form-label fw-semibold" %>
+      <%= f.number_field :steps, class: "form-control", min: 0, placeholder: "e.g. 8000" %>
+    </div>
+    <div class="col-12">
+      <%= f.label :notes, "Notes", class: "form-label fw-semibold" %>
+      <%= f.text_area :notes, class: "form-control", rows: 2, placeholder: "How did it feel? Any PRs?" %>
+    </div>
+    <div class="col-12 d-flex gap-2">
+      <%= f.submit fitness_log.new_record? ? "Log Workout" : "Update Workout", class: "btn btn-success" %>
+      <%= link_to "Cancel", fitness_log.new_record? ? dashboard_path : fitness_logs_path, class: "btn btn-outline-secondary" %>
+    </div>
+  </div>
+<% end %>

@@ -1,0 +1,43 @@
+<%= form_with(model: sleep_log, local: true) do |f| %>
+  <% if sleep_log.errors.any? %>
+    <div class="alert alert-danger">
+      <% sleep_log.errors.full_messages.each do |msg| %>
+        <div><%= msg %></div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="row g-3">
+    <div class="col-md-4">
+      <%= f.label :logged_date, "Date (Night of)", class: "form-label fw-semibold" %>
+      <%= f.date_field :logged_date, class: "form-control", required: true %>
+    </div>
+    <div class="col-md-4">
+      <%= f.label :bedtime, "Bedtime", class: "form-label fw-semibold" %>
+      <%= f.time_field :bedtime, class: "form-control" %>
+    </div>
+    <div class="col-md-4">
+      <%= f.label :wake_time, "Wake Time", class: "form-label fw-semibold" %>
+      <%= f.time_field :wake_time, class: "form-control" %>
+    </div>
+    <div class="col-md-6">
+      <%= f.label :duration_hours, "Total Sleep (hours)", class: "form-label fw-semibold" %>
+      <%= f.number_field :duration_hours, class: "form-control", min: 0, max: 24, step: 0.25, placeholder: "e.g. 7.5" %>
+    </div>
+    <div class="col-md-6">
+      <%= f.label :quality, "Sleep Quality (1–5)", class: "form-label fw-semibold" %>
+      <%= f.select :quality,
+            [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5]].map { |label, val| ["#{val} — #{%w[_ Poor Fair Good Very\ Good Excellent][val]}", val] },
+            { include_blank: "Rate quality" },
+            class: "form-select" %>
+    </div>
+    <div class="col-12">
+      <%= f.label :notes, "Notes", class: "form-label fw-semibold" %>
+      <%= f.text_area :notes, class: "form-control", rows: 2, placeholder: "Restful? Woke up during the night? Stress level?" %>
+    </div>
+    <div class="col-12 d-flex gap-2">
+      <%= f.submit sleep_log.new_record? ? "Log Sleep" : "Update Sleep", class: "btn btn-primary" %>
+      <%= link_to "Cancel", sleep_log.new_record? ? dashboard_path : sleep_logs_path, class: "btn btn-outline-secondary" %>
+    </div>
+  </div>
+<% end %>

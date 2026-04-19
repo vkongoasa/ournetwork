@@ -1,0 +1,59 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="mb-0"><i class="bi bi-moon-stars text-primary"></i> Sleep Log</h3>
+  <%= link_to new_sleep_log_path, class: "btn btn-primary" do %>
+    <i class="bi bi-plus-circle"></i> Log Sleep
+  <% end %>
+</div>
+
+<% if @logs.any? %>
+  <div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Date</th>
+            <th>Bedtime</th>
+            <th>Wake Time</th>
+            <th>Duration</th>
+            <th>Quality</th>
+            <th>Notes</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @logs.each do |log| %>
+            <tr>
+              <td class="fw-semibold"><%= log.logged_date.strftime('%b %-d, %Y') %></td>
+              <td><%= log.bedtime&.strftime('%H:%M') || '—' %></td>
+              <td><%= log.wake_time&.strftime('%H:%M') || '—' %></td>
+              <td><%= log.duration_hours ? "#{log.duration_hours} hrs" : '—' %></td>
+              <td>
+                <% if log.quality %>
+                  <span class="text-warning"><%= '★' * log.quality %><%= '☆' * (5 - log.quality) %></span>
+                  <span class="text-muted small ms-1"><%= log.quality_label %></span>
+                <% else %>
+                  —
+                <% end %>
+              </td>
+              <td class="text-muted small"><%= truncate(log.notes, length: 40) %></td>
+              <td>
+                <%= link_to edit_sleep_log_path(log), class: "btn btn-sm btn-outline-secondary me-1" do %>
+                  <i class="bi bi-pencil"></i>
+                <% end %>
+                <%= link_to sleep_log_path(log), method: :delete, data: { confirm: 'Delete this entry?' }, class: "btn btn-sm btn-outline-danger" do %>
+                  <i class="bi bi-trash"></i>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% else %>
+  <div class="text-center py-5 text-muted">
+    <i class="bi bi-moon-stars display-4"></i>
+    <p class="mt-2">No sleep entries yet.</p>
+    <%= link_to 'Log last night\'s sleep', new_sleep_log_path, class: 'btn btn-primary' %>
+  </div>
+<% end %>

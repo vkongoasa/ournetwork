@@ -1,0 +1,48 @@
+<%= form_with(model: food_log, local: true) do |f| %>
+  <% if food_log.errors.any? %>
+    <div class="alert alert-danger">
+      <% food_log.errors.full_messages.each do |msg| %>
+        <div><%= msg %></div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="row g-3">
+    <div class="col-md-6">
+      <%= f.label :logged_date, "Date", class: "form-label fw-semibold" %>
+      <%= f.date_field :logged_date, class: "form-control", required: true %>
+    </div>
+    <div class="col-md-6">
+      <%= f.label :meal_type, "Meal Type", class: "form-label fw-semibold" %>
+      <%= f.select :meal_type, FoodLog::MEAL_TYPES.map { |m| [m.capitalize, m] }, { include_blank: "Select meal" }, class: "form-select" %>
+    </div>
+    <div class="col-12">
+      <%= f.label :description, "What did you eat?", class: "form-label fw-semibold" %>
+      <%= f.text_field :description, class: "form-control", required: true, placeholder: "e.g. Grilled salmon with quinoa and vegetables" %>
+    </div>
+    <div class="col-md-3">
+      <%= f.label :calories, "Calories", class: "form-label fw-semibold" %>
+      <%= f.number_field :calories, class: "form-control", min: 0, placeholder: "kcal" %>
+    </div>
+    <div class="col-md-3">
+      <%= f.label :protein_g, "Protein (g)", class: "form-label fw-semibold" %>
+      <%= f.number_field :protein_g, class: "form-control", min: 0, step: 0.1, placeholder: "g" %>
+    </div>
+    <div class="col-md-3">
+      <%= f.label :carbs_g, "Carbs (g)", class: "form-label fw-semibold" %>
+      <%= f.number_field :carbs_g, class: "form-control", min: 0, step: 0.1, placeholder: "g" %>
+    </div>
+    <div class="col-md-3">
+      <%= f.label :fat_g, "Fat (g)", class: "form-label fw-semibold" %>
+      <%= f.number_field :fat_g, class: "form-control", min: 0, step: 0.1, placeholder: "g" %>
+    </div>
+    <div class="col-12">
+      <%= f.label :notes, "Notes", class: "form-label fw-semibold" %>
+      <%= f.text_area :notes, class: "form-control", rows: 2, placeholder: "How did you feel? Any cravings?" %>
+    </div>
+    <div class="col-12 d-flex gap-2">
+      <%= f.submit food_log.new_record? ? "Log Meal" : "Update Meal", class: "btn btn-warning" %>
+      <%= link_to "Cancel", food_log.new_record? ? dashboard_path : food_logs_path, class: "btn btn-outline-secondary" %>
+    </div>
+  </div>
+<% end %>
