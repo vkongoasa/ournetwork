@@ -1,0 +1,197 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="mb-0">Good <%= time_of_day_greeting %>, <%= current_user.first_name.presence || current_user.email.split('@').first %>!</h2>
+    <p class="text-muted mb-0"><%= Date.current.strftime('%A, %B %-d, %Y') %></p>
+  </div>
+  <div class="d-flex gap-2">
+    <%= link_to dashboard_path, class: "btn btn-outline-secondary btn-sm" do %>
+      <i class="bi bi-arrow-clockwise"></i> Refresh
+    <% end %>
+  </div>
+</div>
+
+<%# Quick Log Buttons %>
+<div class="row g-3 mb-4">
+  <div class="col-12">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body py-3">
+        <p class="text-muted small mb-2 fw-semibold text-uppercase">Quick Log</p>
+        <div class="d-flex gap-2 flex-wrap">
+          <%= link_to new_fitness_log_path, class: "btn btn-success btn-sm" do %>
+            <i class="bi bi-plus-circle"></i> Log Workout
+          <% end %>
+          <%= link_to new_food_log_path, class: "btn btn-warning btn-sm" do %>
+            <i class="bi bi-plus-circle"></i> Log Meal
+          <% end %>
+          <%= link_to new_sleep_log_path, class: "btn btn-primary btn-sm" do %>
+            <i class="bi bi-plus-circle"></i> Log Sleep
+          <% end %>
+          <%= link_to new_goal_path, class: "btn btn-outline-dark btn-sm" do %>
+            <i class="bi bi-bullseye"></i> Set Goal
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%# Today's Summary Metrics %>
+<div class="row g-3 mb-4">
+  <div class="col-md-3 col-6">
+    <div class="card border-0 shadow-sm text-center h-100">
+      <div class="card-body">
+        <div class="display-6 text-success fw-bold"><%= @today_fitness.count %></div>
+        <div class="text-muted small">Workouts Today</div>
+        <div class="text-muted small">
+          <% mins = @today_fitness.sum(:duration_minutes) %>
+          <% if mins > 0 %><%= mins %> min<% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="card border-0 shadow-sm text-center h-100">
+      <div class="card-body">
+        <div class="display-6 text-warning fw-bold"><%= @today_calories > 0 ? number_with_delimiter(@today_calories) : '—' %></div>
+        <div class="text-muted small">Calories Today</div>
+        <div class="text-muted small"><%= @today_food.count %> meals logged</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="card border-0 shadow-sm text-center h-100">
+      <div class="card-body">
+        <% if @today_sleep %>
+          <div class="display-6 text-primary fw-bold"><%= @today_sleep.duration_hours || '—' %></div>
+          <div class="text-muted small">Hours Slept</div>
+          <div class="text-muted small">
+            Quality: <%= @today_sleep.quality_label || '—' %>
+          </div>
+        <% else %>
+          <div class="display-6 text-muted fw-bold">—</div>
+          <div class="text-muted small">No sleep logged</div>
+          <%= link_to 'Log sleep', new_sleep_log_path, class: 'btn btn-link btn-sm p-0 mt-1' %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="card border-0 shadow-sm text-center h-100">
+      <div class="card-body">
+        <div class="display-6 text-info fw-bold"><%= @active_goals.count %></div>
+        <div class="text-muted small">Active Goals</div>
+        <%= link_to 'Manage goals', goals_path, class: 'btn btn-link btn-sm p-0 mt-1' %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%# This Week Summary %>
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-success bg-opacity-10 border-0">
+        <h6 class="mb-0 text-success fw-semibold"><i class="bi bi-fire"></i> This Week — Fitness</h6>
+      </div>
+      <div class="card-body">
+        <% if @week_fitness.any? %>
+          <div class="mb-2">
+            <span class="fw-bold"><%= @week_fitness.count %></span> workouts &bull;
+            <span class="fw-bold"><%= @week_workout_mins %></span> min total
+          </div>
+          <% @week_fitness.order(logged_date: :desc).limit(5).each do |log| %>
+            <div class="d-flex justify-content-between small text-muted border-bottom py-1">
+              <span><%= log.logged_date.strftime('%a %-d') %> &mdash; <%= log.workout_type || 'Workout' %></span>
+              <span><%= log.duration_minutes ? "#{log.duration_minutes}m" : '' %></span>
+            </div>
+          <% end %>
+        <% else %>
+          <p class="text-muted small">No workouts logged this week.</p>
+        <% end %>
+        <%= link_to 'View all', fitness_logs_path, class: 'btn btn-outline-success btn-sm mt-2' %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-warning bg-opacity-10 border-0">
+        <h6 class="mb-0 text-warning fw-semibold"><i class="bi bi-egg-fried"></i> This Week — Nutrition</h6>
+      </div>
+      <div class="card-body">
+        <% if @week_food.any? %>
+          <% daily_cals = @week_food.group(:logged_date).sum(:calories) %>
+          <div class="mb-2">
+            <span class="fw-bold"><%= @week_food.count %></span> meals &bull;
+            avg <span class="fw-bold"><%= daily_cals.values.sum.fdiv([daily_cals.size, 1].max).round %></span> kcal/day
+          </div>
+          <% daily_cals.sort.last(5).reverse.each do |date, cals| %>
+            <div class="d-flex justify-content-between small text-muted border-bottom py-1">
+              <span><%= date.strftime('%a %-d') %></span>
+              <span><%= cals > 0 ? "#{number_with_delimiter(cals)} kcal" : '' %></span>
+            </div>
+          <% end %>
+        <% else %>
+          <p class="text-muted small">No meals logged this week.</p>
+        <% end %>
+        <%= link_to 'View all', food_logs_path, class: 'btn btn-outline-warning btn-sm mt-2' %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-primary bg-opacity-10 border-0">
+        <h6 class="mb-0 text-primary fw-semibold"><i class="bi bi-moon-stars"></i> This Week — Sleep</h6>
+      </div>
+      <div class="card-body">
+        <% if @week_sleep.any? %>
+          <div class="mb-2">
+            Avg <span class="fw-bold"><%= @avg_sleep_hours || '—' %></span> hrs &bull;
+            quality <span class="fw-bold"><%= @avg_sleep_quality || '—' %>/5</span>
+          </div>
+          <% @week_sleep.order(logged_date: :desc).limit(5).each do |log| %>
+            <div class="d-flex justify-content-between small text-muted border-bottom py-1">
+              <span><%= log.logged_date.strftime('%a %-d') %></span>
+              <span><%= log.duration_hours ? "#{log.duration_hours}h" : '' %> <% if log.quality %><span class="ms-1"><%= '★' * log.quality %></span><% end %></span>
+            </div>
+          <% end %>
+        <% else %>
+          <p class="text-muted small">No sleep logged this week.</p>
+        <% end %>
+        <%= link_to 'View all', sleep_logs_path, class: 'btn btn-outline-primary btn-sm mt-2' %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%# Goals Section %>
+<% if @active_goals.any? %>
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-transparent border-bottom">
+    <h6 class="mb-0 fw-semibold"><i class="bi bi-bullseye"></i> Active Goals</h6>
+  </div>
+  <div class="card-body">
+    <div class="row g-3">
+      <% @active_goals.each do |goal| %>
+        <div class="col-md-4">
+          <div class="d-flex align-items-start gap-2">
+            <% icon = goal.category == 'fitness' ? 'fire' : goal.category == 'food' ? 'egg-fried' : 'moon-stars' %>
+            <% color = goal.category == 'fitness' ? 'success' : goal.category == 'food' ? 'warning' : 'primary' %>
+            <i class="bi bi-<%= icon %> text-<%= color %> mt-1"></i>
+            <div>
+              <div class="fw-semibold small"><%= goal.title %></div>
+              <div class="text-muted small">
+                <% if goal.target_value.present? %>
+                  Target: <%= goal.target_value %> <%= goal.unit %>
+                <% end %>
+                &bull; <%= goal.period.capitalize %>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+<% end %>

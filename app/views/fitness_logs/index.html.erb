@@ -1,0 +1,52 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="mb-0"><i class="bi bi-fire text-success"></i> Fitness Log</h3>
+  <%= link_to new_fitness_log_path, class: "btn btn-success" do %>
+    <i class="bi bi-plus-circle"></i> Log Workout
+  <% end %>
+</div>
+
+<% if @logs.any? %>
+  <div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Duration</th>
+            <th>Calories</th>
+            <th>Steps</th>
+            <th>Notes</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @logs.each do |log| %>
+            <tr>
+              <td class="fw-semibold"><%= log.logged_date.strftime('%b %-d, %Y') %></td>
+              <td><%= log.workout_type || '—' %></td>
+              <td><%= log.duration_minutes ? "#{log.duration_minutes} min" : '—' %></td>
+              <td><%= log.calories_burned ? number_with_delimiter(log.calories_burned) : '—' %></td>
+              <td><%= log.steps ? number_with_delimiter(log.steps) : '—' %></td>
+              <td class="text-muted small"><%= truncate(log.notes, length: 40) %></td>
+              <td>
+                <%= link_to edit_fitness_log_path(log), class: "btn btn-sm btn-outline-secondary me-1" do %>
+                  <i class="bi bi-pencil"></i>
+                <% end %>
+                <%= link_to fitness_log_path(log), method: :delete, data: { confirm: 'Delete this entry?' }, class: "btn btn-sm btn-outline-danger" do %>
+                  <i class="bi bi-trash"></i>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% else %>
+  <div class="text-center py-5 text-muted">
+    <i class="bi bi-activity display-4"></i>
+    <p class="mt-2">No workouts logged yet.</p>
+    <%= link_to 'Log your first workout', new_fitness_log_path, class: 'btn btn-success' %>
+  </div>
+<% end %>

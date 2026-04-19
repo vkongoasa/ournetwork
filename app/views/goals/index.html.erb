@@ -1,0 +1,72 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="mb-0"><i class="bi bi-bullseye"></i> My Goals</h3>
+  <%= link_to new_goal_path, class: "btn btn-dark" do %>
+    <i class="bi bi-plus-circle"></i> New Goal
+  <% end %>
+</div>
+
+<% if @goals_by_category.any? %>
+  <div class="row g-4">
+    <% [['fitness', 'success', 'fire'], ['food', 'warning', 'egg-fried'], ['sleep', 'primary', 'moon-stars']].each do |cat, color, icon| %>
+      <% cat_goals = @goals_by_category[cat] || [] %>
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-header bg-<%= color %> bg-opacity-10 border-0 d-flex justify-content-between align-items-center">
+            <h6 class="mb-0 text-<%= color %> fw-semibold">
+              <i class="bi bi-<%= icon %>"></i> <%= cat.capitalize %> Goals
+            </h6>
+            <%= link_to new_goal_path(category: cat), class: "btn btn-sm btn-outline-#{color}" do %>
+              <i class="bi bi-plus"></i>
+            <% end %>
+          </div>
+          <div class="card-body">
+            <% if cat_goals.any? %>
+              <% cat_goals.each do |goal| %>
+                <div class="d-flex justify-content-between align-items-start border-bottom py-2">
+                  <div class="flex-grow-1">
+                    <div class="fw-semibold small <%= 'text-muted' unless goal.active %>">
+                      <%= goal.title %>
+                      <% unless goal.active %><span class="badge bg-secondary ms-1">Inactive</span><% end %>
+                    </div>
+                    <% if goal.target_value.present? %>
+                      <div class="text-muted small">Target: <%= goal.target_value %> <%= goal.unit %> / <%= goal.period %></div>
+                    <% end %>
+                    <% if goal.description.present? %>
+                      <div class="text-muted small fst-italic"><%= truncate(goal.description, length: 60) %></div>
+                    <% end %>
+                  </div>
+                  <div class="d-flex gap-1 ms-2">
+                    <%= link_to edit_goal_path(goal), class: "btn btn-sm btn-outline-secondary" do %>
+                      <i class="bi bi-pencil"></i>
+                    <% end %>
+                    <%= link_to goal_path(goal), method: :delete, data: { confirm: 'Delete this goal?' }, class: "btn btn-sm btn-outline-danger" do %>
+                      <i class="bi bi-trash"></i>
+                    <% end %>
+                  </div>
+                </div>
+              <% end %>
+            <% else %>
+              <p class="text-muted small text-center py-3">No <%= cat %> goals yet.</p>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <div class="text-center py-5 text-muted">
+    <i class="bi bi-bullseye display-4"></i>
+    <p class="mt-2">No goals set yet. Start by adding your first goal!</p>
+    <div class="d-flex justify-content-center gap-2">
+      <%= link_to new_goal_path(category: 'fitness'), class: "btn btn-success" do %>
+        <i class="bi bi-fire"></i> Fitness Goal
+      <% end %>
+      <%= link_to new_goal_path(category: 'food'), class: "btn btn-warning" do %>
+        <i class="bi bi-egg-fried"></i> Nutrition Goal
+      <% end %>
+      <%= link_to new_goal_path(category: 'sleep'), class: "btn btn-primary" do %>
+        <i class="bi bi-moon-stars"></i> Sleep Goal
+      <% end %>
+    </div>
+  </div>
+<% end %>

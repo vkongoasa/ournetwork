@@ -1,0 +1,60 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="mb-0"><i class="bi bi-egg-fried text-warning"></i> Food Log</h3>
+  <%= link_to new_food_log_path, class: "btn btn-warning" do %>
+    <i class="bi bi-plus-circle"></i> Log Meal
+  <% end %>
+</div>
+
+<% if @grouped.any? %>
+  <% @grouped.sort.reverse.each do |date, logs| %>
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-header bg-warning bg-opacity-10 d-flex justify-content-between align-items-center border-0">
+        <h6 class="mb-0 fw-semibold"><%= date.strftime('%A, %B %-d, %Y') %></h6>
+        <span class="badge bg-warning text-dark">
+          Total: <%= number_with_delimiter(logs.sum { |l| l.calories.to_i }) %> kcal
+        </span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Meal</th>
+              <th>Description</th>
+              <th>Calories</th>
+              <th>Protein</th>
+              <th>Carbs</th>
+              <th>Fat</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% logs.each do |log| %>
+              <tr>
+                <td><span class="badge bg-secondary"><%= log.meal_type&.capitalize || '—' %></span></td>
+                <td><%= log.description %></td>
+                <td><%= log.calories || '—' %></td>
+                <td><%= log.protein_g ? "#{log.protein_g}g" : '—' %></td>
+                <td><%= log.carbs_g ? "#{log.carbs_g}g" : '—' %></td>
+                <td><%= log.fat_g ? "#{log.fat_g}g" : '—' %></td>
+                <td>
+                  <%= link_to edit_food_log_path(log), class: "btn btn-sm btn-outline-secondary me-1" do %>
+                    <i class="bi bi-pencil"></i>
+                  <% end %>
+                  <%= link_to food_log_path(log), method: :delete, data: { confirm: 'Delete this entry?' }, class: "btn btn-sm btn-outline-danger" do %>
+                    <i class="bi bi-trash"></i>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% end %>
+<% else %>
+  <div class="text-center py-5 text-muted">
+    <i class="bi bi-egg-fried display-4"></i>
+    <p class="mt-2">No meals logged yet.</p>
+    <%= link_to 'Log your first meal', new_food_log_path, class: 'btn btn-warning' %>
+  </div>
+<% end %>
